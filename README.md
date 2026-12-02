@@ -6,6 +6,8 @@ analyser, X-ray, thermal camera, digital microscope, a datasheet handbook (QRH)
 and a programming workstation. Hazard states are abstract puzzle mechanics; no
 real initiation, trigger or disarming technique is modelled.
 
+**Play online:** https://aviatorroyal.github.io/Circuit-Breaker/ (redeployed from `main` by `.github/workflows/pages.yml`).
+
 ## Install and run
 
 ```
