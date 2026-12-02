@@ -7,7 +7,7 @@ import { getSim } from '../sim/measure';
 import type { Board } from '../core/types';
 import { useRunKey } from '../ui/hooks';
 
-const LAYER_COL: Record<string, string> = { top: 'rgba(170,230,180,0.32)', bottom: 'rgba(120,170,140,0.22)', in1: 'rgba(192,132,252,0.75)', in2: 'rgba(251,146,60,0.75)' };
+const LAYER_COL: Record<string, string> = { top: 'rgba(196,238,160,0.45)', bottom: 'rgba(110,165,235,0.42)', in1: 'rgba(192,132,252,0.75)', in2: 'rgba(251,146,60,0.75)' };
 
 export function hiddenNets(board: Board): Set<string> {
   const s = new Set<string>();
@@ -87,6 +87,8 @@ export function PcbView({ boardIdx }: { boardIdx: number }) {
   const probeMarks = Object.entries(probes).filter(([, p]) => p && p.board === boardIdx);
   const sel = run.selected ? board.components.find((c) => c.ref === run.selected) : null;
 
+  const hoverNet = hover && !hover.pad.net.startsWith('NC') && hover.pad.net !== 'GND' ? hover.pad.net : null;
+
   const netLabel = (pad: AbsPad) => {
     if (pad.net.startsWith('NC')) return 'not connected';
     if (!showNets || hidden.has(pad.net)) return 'net: ?';
@@ -120,11 +122,26 @@ export function PcbView({ boardIdx }: { boardIdx: number }) {
           <g key={i}><circle cx={x} cy={y} r={1.6} fill="#c9c9bf" /><circle cx={x} cy={y} r={1.1} fill="#0b0d0f" /></g>
         ))}
         {view.layers.bottom && <rect x={1} y={1} width={board.w - 2} height={board.h - 2} rx={1} fill={`url(#hatch-${board.id})`} />}
+        {/* GND pour clearance: the pour is cut back around every other-net bottom copper feature */}
+        {view.layers.bottom && (
+          <g fill={board.maskColor} stroke={board.maskColor} pointerEvents="none">
+            {board.traces.filter((t) => t.layer === 'bottom' && t.net !== 'GND').map((t, i) => <polyline key={`c${i}`} points={t.pts.map((p) => p.join(',')).join(' ')} fill="none" strokeWidth={t.width + 0.6} strokeLinecap="round" strokeLinejoin="round" />)}
+            {board.vias.filter((v) => v.net !== 'GND').map((v, i) => <circle key={`cv${i}`} cx={v.x} cy={v.y} r={v.dia / 2 + 0.3} stroke="none" />)}
+            {pads.filter((p) => p.tht && p.net !== 'GND').map((p) => <circle key={`cp${p.ref}.${p.num}`} cx={p.x} cy={p.y} r={Math.max(p.w, p.h) / 2 + 0.3} stroke="none" />)}
+          </g>
+        )}
         {(['bottom', 'in2', 'in1', 'top'] as const).map((layer) =>
           view.layers[layer] ? board.traces.filter((t) => t.layer === layer).map((t, i) => (
             <polyline key={`${layer}${i}`} points={t.pts.map((p) => p.join(',')).join(' ')} fill="none" stroke={LAYER_COL[layer]} strokeWidth={t.width} strokeLinecap="round" strokeLinejoin="round" />
           )) : null,
         )}
+        {/* hovering a pad highlights the copper of its net on the visible outer layers */}
+        {hoverNet && board.traces.filter((t) => t.net === hoverNet && (t.layer === 'top' || t.layer === 'bottom') && view.layers[t.layer]).map((t, i) => (
+          <polyline key={`hl${i}`} points={t.pts.map((p) => p.join(',')).join(' ')} fill="none" stroke="#22d3ee" strokeOpacity={0.6} strokeWidth={t.width + 0.15} strokeLinecap="round" strokeLinejoin="round" pointerEvents="none" />
+        ))}
+        {(board.unrouted ?? []).map((u, i) => (
+          <path key={`jw${i}`} d={`M ${u.from[0]} ${u.from[1]} Q ${(u.from[0] + u.to[0]) / 2} ${Math.min(u.from[1], u.to[1]) - 4} ${u.to[0]} ${u.to[1]}`} fill="none" stroke="#3b82f6" strokeWidth={0.45} strokeLinecap="round" pointerEvents="none" />
+        ))}
         {board.vias.map((v, i) => (
           <g key={i}><circle cx={v.x} cy={v.y} r={v.dia / 2} fill="rgba(200,200,190,0.55)" /><circle cx={v.x} cy={v.y} r={v.drill / 2} fill="#0b0d0f" /></g>
         ))}

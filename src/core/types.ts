@@ -145,6 +145,8 @@ export interface Board {
   voids: Record<string, number>;
   /** nets routed on internal layers */
   netLayer: Record<string, Layer>;
+  /** connections the router could not lay in copper; drawn as jumper wires */
+  unrouted?: { net: string; from: [number, number]; to: [number, number] }[];
   /** ref of the power entry component (BAT/PSU) */
   powerRef: string;
   sim: { dt: number; duration: number };

@@ -93,6 +93,6 @@ and retry with the next seed.
 ## Known limitations
 
 - Device models are behavioural and representative, not SPICE-accurate: 74HC thresholds are fixed fractions of VCC, the op-amp uses a 2×10⁴ gain with hard output clamps, and the LDO uses a smooth current limit. Thermal values are first-order (P·θ with an exponential approach).
-- PCB routing is automatic and cosmetic. Traces can pass under unrelated parts; electrical connectivity comes from the netlist, not from drawn copper.
+- PCB routing is automatic (A* grid router, 0.25 mm grid, real clearance checks). Copper of different nets never touches, so every trace you see matches the netlist; a test enforces this for every level. Traces may run under component bodies, as on real boards.
 - The fictional CBX-36 BGA has no datasheet by design.
 - The scope and logic analyser display a static record captured from power-on, which is replayed with trigger alignment rather than acquired live.

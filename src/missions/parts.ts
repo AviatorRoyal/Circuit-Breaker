@@ -6,7 +6,6 @@
  */
 import type { Board, Component, CompKind, FootprintKind, SimModel, Layer } from '../core/types';
 import { footprint } from '../pcb/footprints';
-import { routeBoard } from '../pcb/route';
 import { ohms, si, smdCode } from '../core/units';
 
 type Rot = 0 | 90 | 180 | 270;
@@ -146,8 +145,8 @@ export function psu(ref: string, x: number, y: number, rot: Rot, pos: string, v:
 }
 
 export function finishBoard(b: Omit<Board, 'traces' | 'vias'> & { traces?: never; vias?: never }): Board {
+  // copper is laid out once the mission has passed validation (see missions/index.ts)
   const board: Board = { ...b, traces: [], vias: [] } as Board;
-  routeBoard(board);
   autoSchematic(board);
   return board;
 }

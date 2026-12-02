@@ -1,3 +1,4 @@
+import { routeBoard } from '../pcb/route';
 /**
  * Mission registry, LEVEL 7 composite generator and the solvability
  * validator. Every mission is generated from (template, seed); generators
@@ -79,6 +80,7 @@ function validated(gen: (s: number) => MissionSpec, seed: number): MissionSpec {
     try {
       const m = gen((seed + k * 104729) >>> 0);
       validateSpec(m);
+      for (const b of m.boards) if (!b.traces.length) routeBoard(b);
       return m;
     } catch (e) {
       if (!(e instanceof InvalidMission)) throw e;
